@@ -1,0 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body bg-background-light text-text-light dark:bg-background-dark dark:text-text-dark transition-colors duration-300;
+  }
+  h1, h2, h3 {
+    @apply font-heading;
+  }
+
+  /* When the site is in Bengali, use a font that has Bengali letters everywhere —
+     Merriweather and Inter don't. Latin text (emails, numbers) still falls back to Inter. */
+  html.lang-bn body,
+  html.lang-bn h1,
+  html.lang-bn h2,
+  html.lang-bn h3 {
+    font-family: "Noto Sans Bengali", "Inter", sans-serif;
+  }
+}
+
+/* Notice Ticker — content is rendered twice back-to-back, this animates exactly one copy's width */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

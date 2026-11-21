@@ -1,0 +1,41 @@
+{
+  "school": {
+    "name": "New Protissruti School",
+    "tagline": "Nurturing Talent Is Our Promise."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "academics": "Academics",
+    "administration": "Administration",
+    "facilities": "Facilities",
+    "rules": "Rules & Policies for Students",
+    "faq": "FAQ",
+    "contact": "Contact Us",
+    "notices": "Notices",
+    "events": "Events",
+    "gallery": "Gallery",
+    "transportation": "Transportation",
+    "alumni": "Alumni",
+    "admission": "Admission",
+    "login": "Login"
+  },
+  "common": {
+    "readMore": "Read More",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "noData": "Nothing to show yet"
+  },
+  "ticker": {
+    "latestNotices": "Latest Notices",
+    "toppers": "Our Achievers"
+  },
+  "footer": {
+    "address": "Nageshwari, Kurigram",
+    "eiin": "EIIN: 139106",
+    "schoolCode": "School Code: 9304",
+    "phone": "01705-485600",
+    "email": "npkgsnageshwari@gmail.com",
+    "rights": "All rights reserved."
+  }
+}
