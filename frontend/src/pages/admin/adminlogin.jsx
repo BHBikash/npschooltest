@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/authcontext";
@@ -18,6 +18,10 @@ const AdminLogin = () => {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    document.title = "Admin sign in";
+  }, []);
 
   if (isAdmin) {
     return <Navigate to={ADMIN_BASE} replace />;
@@ -80,7 +84,7 @@ const AdminLogin = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded py-2 hover:bg-primary-dark transition-colors disabled:opacity-60"
+            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded py-2 hover:bg-primary-dark transition-colors disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign in"}
           </button>

@@ -92,7 +92,7 @@ const ManageAdmins = () => {
         />
         <button
           type="submit"
-          className="bg-primary dark:bg-primary-light text-white rounded py-2 hover:bg-primary-dark transition-colors"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded py-2 hover:bg-primary-dark transition-colors"
         >
           Create Admin
         </button>

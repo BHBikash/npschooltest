@@ -13,4 +13,7 @@ const galleryItemSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speeds up the lists that are sorted or filtered this way
+galleryItemSchema.index({ album: 1, createdAt: -1 });
+
 module.exports = mongoose.model("GalleryItem", galleryItemSchema);

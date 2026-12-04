@@ -53,13 +53,13 @@ const Administration = () => {
                     key={staff._id}
                     className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 text-center"
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={resolvePhoto(staff.photo)}
                       alt={pick(staff.name)}
                       className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border border-border-light dark:border-border-dark"
                     />
                     <p className="text-h3 text-text-light dark:text-text-dark">{pick(staff.name)}</p>
-                    <p className="text-small text-accent mb-1">{pick(staff.designation)}</p>
+                    <p className="text-small text-accent-text dark:text-accent mb-1">{pick(staff.designation)}</p>
                     {pick(staff.subject) && (
                       <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-2">
                         {pick(staff.subject)}

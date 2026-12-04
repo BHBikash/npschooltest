@@ -24,4 +24,7 @@ const noticeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speeds up the lists that are sorted or filtered this way
+noticeSchema.index({ datePosted: -1 });
+
 module.exports = mongoose.model("Notice", noticeSchema);

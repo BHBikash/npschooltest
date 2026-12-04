@@ -30,4 +30,7 @@ const staffSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speeds up the lists that are sorted or filtered this way
+staffSchema.index({ category: 1, serial: 1 });
+
 module.exports = mongoose.model("Staff", staffSchema);

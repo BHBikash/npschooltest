@@ -23,7 +23,10 @@ export default {
           "muted-light": "#7A6A5C",
           "muted-dark": "#A0907E"
         },
-        accent: "#C89B5C",
+        accent: {
+          DEFAULT: "#C89B5C",
+          text: "#8A6420" // darker gold for text on light backgrounds (passes the 4.5:1 contrast rule)
+        },
         border: {
           light: "#B08968",
           dark: "#4A3B2E"

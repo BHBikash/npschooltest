@@ -3,6 +3,7 @@ const { queryString } = require("../utils/query");
 const Staff = require("../models/staff");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
+const { removeUpload } = require("../services/filestorage");
 
 const getStaff = asyncHandler(async (req, res) => {
   const category = queryString(req.query.category);
@@ -53,11 +54,13 @@ const updateStaff = asyncHandler(async (req, res) => {
   if (designation) staffMember.designation = designation;
   if (category) staffMember.category = category;
   if (subject) staffMember.subject = subject;
+  const oldPhoto = staffMember.photo;
   if (photo !== undefined) staffMember.photo = photo;
   if (contact !== undefined) staffMember.contact = contact;
   if (bio) staffMember.bio = await fillBilingualDraft({ ...bio });
 
   const updated = await staffMember.save();
+  if (oldPhoto && oldPhoto !== updated.photo) await removeUpload(oldPhoto);
   await logActivity(req, "Staff", "update", `Updated staff member: ${updated.name.en}`);
   res.json(updated);
 });
@@ -69,6 +72,7 @@ const deleteStaff = asyncHandler(async (req, res) => {
     throw new Error("Staff member not found");
   }
   await staffMember.deleteOne();
+  await removeUpload(staffMember.photo);
   await logActivity(req, "Staff", "delete", `Deleted staff member: ${staffMember.name.en}`);
   res.json({ message: "Staff member deleted" });
 });

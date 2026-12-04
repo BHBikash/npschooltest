@@ -3,6 +3,7 @@ const { queryString } = require("../utils/query");
 const GalleryItem = require("../models/galleryitem");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
+const { removeUpload } = require("../services/filestorage");
 
 const getGalleryItems = asyncHandler(async (req, res) => {
   const album = queryString(req.query.album);
@@ -41,6 +42,7 @@ const deleteGalleryItem = asyncHandler(async (req, res) => {
     throw new Error("Gallery item not found");
   }
   await item.deleteOne();
+  await removeUpload(item.imageUrl);
   await logActivity(req, "Gallery", "delete", `Deleted gallery item from album: ${item.album}`);
   res.json({ message: "Gallery item deleted" });
 });

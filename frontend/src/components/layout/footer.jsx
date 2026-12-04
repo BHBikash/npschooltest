@@ -51,7 +51,7 @@ const Footer = () => {
                 href={developer.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent hover:underline"
+                className="text-accent-text dark:text-accent hover:underline"
               >
                 {developer.name}
               </a>

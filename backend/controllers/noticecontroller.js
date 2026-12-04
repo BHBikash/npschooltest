@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const Notice = require("../models/notice");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
+const { removeUpload } = require("../services/filestorage");
 
 const getNotices = asyncHandler(async (req, res) => {
   const notices = await Notice.find().sort({ datePosted: -1 });
@@ -69,10 +70,12 @@ const updateNotice = asyncHandler(async (req, res) => {
 
   if (title) notice.title = await fillBilingualDraft({ ...title });
   if (description) notice.description = await fillBilingualDraft({ ...description });
+  const oldFileUrl = notice.file?.url;
   if (file) notice.file = file;
   if (category) notice.category = category;
 
   const updated = await notice.save();
+  if (file && oldFileUrl && oldFileUrl !== updated.file?.url) await removeUpload(oldFileUrl);
   await logActivity(req, "Notice", "update", `Updated notice: ${updated.title.en}`);
   res.json(updated);
 });
@@ -84,6 +87,7 @@ const deleteNotice = asyncHandler(async (req, res) => {
     throw new Error("Notice not found");
   }
   await notice.deleteOne();
+  await removeUpload(notice.file?.url);
   await logActivity(req, "Notice", "delete", `Deleted notice: ${notice.title.en}`);
   res.json({ message: "Notice deleted" });
 });

@@ -40,13 +40,13 @@ const Alumni = () => {
             key={alumnus._id}
             className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 text-center"
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={resolvePhoto(alumnus.photo)}
               alt={pick(alumnus.name)}
               className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border border-border-light dark:border-border-dark"
             />
             <p className="text-h3 text-text-light dark:text-text-dark">{pick(alumnus.name)}</p>
-            <p className="text-small text-accent mb-1">Batch {alumnus.batchYear}</p>
+            <p className="text-small text-accent-text dark:text-accent mb-1">Batch {alumnus.batchYear}</p>
             {pick(alumnus.currentPosition) && (
               <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-2">
                 {pick(alumnus.currentPosition)}

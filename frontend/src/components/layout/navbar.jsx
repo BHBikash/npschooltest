@@ -36,7 +36,7 @@ const linkClass = ({ isActive }) =>
   }`;
 
 const loginButtonClass =
-  "text-small font-medium bg-primary dark:bg-primary-light text-white dark:text-text-dark px-3 py-1 rounded hover:bg-primary-dark dark:hover:bg-primary transition-colors";
+  "text-small font-medium bg-primary dark:bg-primary-light text-white dark:text-background-dark px-3 py-1 rounded hover:bg-primary-dark dark:hover:bg-accent transition-colors";
 
 const portalSoonText = {
   en: "The management portal is coming soon.",

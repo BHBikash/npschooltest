@@ -108,7 +108,7 @@ const Academics = () => {
             onClick={() => setActiveStage(s.value)}
             className={`text-small px-4 py-1.5 rounded transition-colors ${
               activeStage === s.value
-                ? "bg-primary dark:bg-primary-light text-white dark:text-text-dark"
+                ? "bg-primary dark:bg-primary-light text-white dark:text-background-dark"
                 : "border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light"
             }`}
           >

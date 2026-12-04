@@ -58,7 +58,7 @@ const Home = () => {
   const cardClass =
     "bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg";
   const sectionHeadingClass = `text-h2 text-primary dark:text-primary-light mb-5 text-center ${fontClass}`;
-  const linkClass = "text-small text-accent hover:underline";
+  const linkClass = "text-small text-accent-text dark:text-accent hover:underline";
 
   return (
     <div className={fontClass}>
@@ -103,7 +103,7 @@ const Home = () => {
           <blockquote className="text-body text-text-light dark:text-text-dark leading-relaxed italic flex-1">
             “{home.welcome.directorExcerpt}”
           </blockquote>
-          <p className="text-small text-accent mt-3">— {school.director.signature}</p>
+          <p className="text-small text-accent-text dark:text-accent mt-3">— {school.director.signature}</p>
           <Link to="/about" className={`${linkClass} mt-2`}>
             {home.welcome.directorReadMore}
           </Link>
@@ -183,7 +183,7 @@ const Home = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {previewPhotos.map((item) => (
               <Link key={item._id} to="/gallery">
-                <img
+                <img loading="lazy" decoding="async"
                   src={resolveImage(item.imageUrl)}
                   alt={pick(item.caption)}
                   className="w-full h-32 object-cover rounded-lg border border-border-light dark:border-border-dark"

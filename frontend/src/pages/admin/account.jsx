@@ -93,7 +93,7 @@ const AdminAccount = () => {
         <button
           type="submit"
           disabled={saving}
-          className="bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-60 self-start"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-60 self-start"
         >
           {saving ? "Saving..." : "Change password"}
         </button>

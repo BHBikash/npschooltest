@@ -19,4 +19,7 @@ const topperSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speeds up the lists that are sorted or filtered this way
+topperSchema.index({ category: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Topper", topperSchema);

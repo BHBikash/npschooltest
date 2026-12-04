@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "./context/languagecontext";
 import { ThemeProvider } from "./context/themecontext";
@@ -6,7 +6,6 @@ import { AuthProvider } from "./context/authcontext";
 import { ADMIN_BASE, showPublicSite, showAdminArea, isAdminHost, portalUrl } from "./utils/hosts";
 
 import PublicLayout from "./components/layout/publiclayout";
-import AdminLayout from "./components/admin/adminlayout";
 import ProtectedRoute from "./components/admin/protectedroute";
 
 import Home from "./pages/home";
@@ -23,22 +22,28 @@ import RulesPolicies from "./pages/rulespolicies";
 import FAQ from "./pages/faq";
 import Contact from "./pages/contact";
 import Admission from "./pages/admission";
+import PageNotFound from "./pages/notfound";
+import ErrorBoundary from "./components/errorboundary";
 
-import AdminLogin from "./pages/admin/adminlogin";
-import AdminDashboard from "./pages/admin/dashboard";
-import AdmissionsAdmin from "./pages/admin/admissionsadmin";
-import NoticesAdmin from "./pages/admin/noticesadmin";
-import TransportationAdmin from "./pages/admin/transportationadmin";
-import StaffAdmin from "./pages/admin/staffadmin";
-import RoutineAdmin from "./pages/admin/routineadmin";
-import CalendarAdmin from "./pages/admin/calendaradmin";
-import AlumniAdmin from "./pages/admin/alumniadmin";
-import ToppersAdmin from "./pages/admin/toppersadmin";
-import EventsAdmin from "./pages/admin/eventsadmin";
-import GalleryAdmin from "./pages/admin/galleryadmin";
-import AdminAccount from "./pages/admin/account";
-import ManageAdmins from "./pages/admin/manageadmins";
-import ActivityLog from "./pages/admin/activitylog";
+// Admin screens are separate downloads, fetched only when an admin opens them,
+// so public visitors never download the admin code.
+const AdminLayout = lazy(() => import("./components/admin/adminlayout"));
+const AdminLogin = lazy(() => import("./pages/admin/adminlogin"));
+const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
+const AdmissionsAdmin = lazy(() => import("./pages/admin/admissionsadmin"));
+const NoticesAdmin = lazy(() => import("./pages/admin/noticesadmin"));
+const TransportationAdmin = lazy(() => import("./pages/admin/transportationadmin"));
+const StaffAdmin = lazy(() => import("./pages/admin/staffadmin"));
+const RoutineAdmin = lazy(() => import("./pages/admin/routineadmin"));
+const CalendarAdmin = lazy(() => import("./pages/admin/calendaradmin"));
+const AlumniAdmin = lazy(() => import("./pages/admin/alumniadmin"));
+const ToppersAdmin = lazy(() => import("./pages/admin/toppersadmin"));
+const EventsAdmin = lazy(() => import("./pages/admin/eventsadmin"));
+const GalleryAdmin = lazy(() => import("./pages/admin/galleryadmin"));
+const AdminAccount = lazy(() => import("./pages/admin/account"));
+const ManageAdmins = lazy(() => import("./pages/admin/manageadmins"));
+const ActivityLog = lazy(() => import("./pages/admin/activitylog"));
+
 
 // Sends the browser to another website (the management portal)
 const ExternalRedirect = ({ to }) => {
@@ -47,6 +52,13 @@ const ExternalRedirect = ({ to }) => {
   }, [to]);
   return null;
 };
+
+// Shown for a moment while an admin screen is being downloaded
+const RouteLoading = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background-light dark:bg-background-dark text-small text-text-muted-light dark:text-text-muted-dark">
+    Loading...
+  </div>
+);
 
 // Shown on the admin subdomain for any address that isn't part of the admin panel,
 // so the page gives nothing away about where the panel is.
@@ -61,6 +73,8 @@ function App() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
+          <ErrorBoundary>
+          <Suspense fallback={<RouteLoading />}>
           <Routes>
             {/* Public site — not served on the admin subdomain */}
             {showPublicSite && (
@@ -84,6 +98,8 @@ function App() {
                   path="/login"
                   element={portalUrl ? <ExternalRedirect to={portalUrl} /> : <Navigate to="/" replace />}
                 />
+                {/* Any other address on the public site shows a proper 404 page */}
+                <Route path="*" element={<PageNotFound />} />
               </Route>
             )}
 
@@ -139,6 +155,8 @@ function App() {
             {/* Anything else: the admin subdomain shows a blank "not found", everywhere else goes home */}
             <Route path="*" element={isAdminHost ? <NotFound /> : <Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
+          </ErrorBoundary>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>

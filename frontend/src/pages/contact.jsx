@@ -11,7 +11,7 @@ const Contact = () => {
 
   const labelClass = "text-small font-medium text-text-muted-light dark:text-text-muted-dark mb-1";
   const valueClass = "text-body text-text-light dark:text-text-dark";
-  const linkClass = "text-body text-accent hover:underline";
+  const linkClass = "text-body text-accent-text dark:text-accent hover:underline";
 
   return (
     <div className={`max-w-2xl mx-auto p-6 ${fontClass}`}>

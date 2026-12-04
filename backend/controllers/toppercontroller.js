@@ -3,6 +3,7 @@ const { queryString } = require("../utils/query");
 const Topper = require("../models/topper");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
+const { removeUpload } = require("../services/filestorage");
 
 const getToppers = asyncHandler(async (req, res) => {
   const category = queryString(req.query.category);
@@ -48,10 +49,12 @@ const updateTopper = asyncHandler(async (req, res) => {
   if (studentName) topper.studentName = studentName;
   if (achievement) topper.achievement = await fillBilingualDraft({ ...achievement });
   if (category) topper.category = category;
+  const oldPhoto = topper.photo;
   if (photo !== undefined) topper.photo = photo;
   if (year) topper.year = year;
 
   const updated = await topper.save();
+  if (oldPhoto && oldPhoto !== updated.photo) await removeUpload(oldPhoto);
   await logActivity(req, "Topper", "update", `Updated topper: ${updated.studentName.en}`);
   res.json(updated);
 });
@@ -63,6 +66,7 @@ const deleteTopper = asyncHandler(async (req, res) => {
     throw new Error("Topper entry not found");
   }
   await topper.deleteOne();
+  await removeUpload(topper.photo);
   await logActivity(req, "Topper", "delete", `Deleted topper: ${topper.studentName.en}`);
   res.json({ message: "Topper entry deleted" });
 });

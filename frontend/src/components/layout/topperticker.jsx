@@ -31,7 +31,7 @@ const TopperTicker = () => {
             key={topper._id}
             className="min-w-[160px] bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-3 text-center shrink-0"
           >
-            <img
+            <img loading="lazy" decoding="async"
               src={resolvePhoto(topper.photo)}
               alt={pick(topper.studentName)}
               className="w-16 h-16 rounded-full mx-auto object-cover mb-2 border border-border-light dark:border-border-dark"
@@ -40,7 +40,7 @@ const TopperTicker = () => {
             <p className="text-small text-text-muted-light dark:text-text-muted-dark capitalize">
               {topper.category}
             </p>
-            <p className="text-small text-accent">{pick(topper.achievement)}</p>
+            <p className="text-small text-accent-text dark:text-accent">{pick(topper.achievement)}</p>
           </div>
         ))}
       </div>

@@ -19,7 +19,7 @@ const MessageCard = ({ data, fontClass }) => (
       “{data.message}”
     </blockquote>
 
-    <p className="text-small text-accent mt-4 text-right">— {data.signature}</p>
+    <p className="text-small text-accent-text dark:text-accent mt-4 text-right">— {data.signature}</p>
   </div>
 );
 

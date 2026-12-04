@@ -207,7 +207,7 @@ const NoticesAdmin = () => {
           <button
             type="submit"
             disabled={uploading}
-            className="bg-primary dark:bg-primary-light text-white rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
           >
             {editingId ? "Update Notice" : "Publish Notice"}
           </button>

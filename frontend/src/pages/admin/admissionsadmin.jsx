@@ -81,7 +81,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
             className={`text-small rounded px-3 py-1 transition-colors disabled:opacity-50 ${
               application.contacted
                 ? "border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light"
-                : "bg-primary dark:bg-primary-light text-white dark:text-text-dark hover:bg-primary-dark"
+                : "bg-primary dark:bg-primary-light text-white dark:text-background-dark hover:bg-primary-dark"
             }`}
           >
             {application.contacted ? "Undo" : "Mark as contacted"}
@@ -96,7 +96,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
         </p>
         <p>
           <span className="text-text-muted-light dark:text-text-muted-dark">Contact: </span>
-          <a href={`tel:${application.contact}`} className="text-accent hover:underline">
+          <a href={`tel:${application.contact}`} className="text-accent-text dark:text-accent hover:underline">
             {application.contact}
           </a>
         </p>
@@ -138,7 +138,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
           type="button"
           onClick={saveNote}
           disabled={!dirty || busy}
-          className="bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
         >
           Save
         </button>
@@ -222,7 +222,7 @@ const AdmissionsAdmin = () => {
             onClick={() => setFilter(f.key)}
             className={`text-small px-3 py-1 rounded transition-colors ${
               filter === f.key
-                ? "bg-primary dark:bg-primary-light text-white dark:text-text-dark"
+                ? "bg-primary dark:bg-primary-light text-white dark:text-background-dark"
                 : "border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light"
             }`}
           >

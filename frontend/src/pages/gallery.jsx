@@ -46,7 +46,7 @@ const Gallery = () => {
               onClick={() => setActiveAlbum(album)}
               className={`text-small px-3 py-1 rounded transition-colors capitalize ${
                 activeAlbum === album
-                  ? "bg-primary dark:bg-primary-light text-white dark:text-text-dark"
+                  ? "bg-primary dark:bg-primary-light text-white dark:text-background-dark"
                   : "border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light"
               }`}
             >
@@ -62,7 +62,7 @@ const Gallery = () => {
             key={item._id}
             className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg overflow-hidden"
           >
-            <img src={resolveImage(item.imageUrl)} alt={pick(item.caption)} className="w-full h-32 object-cover" />
+            <img loading="lazy" decoding="async" src={resolveImage(item.imageUrl)} alt={pick(item.caption)} className="w-full h-32 object-cover" />
             {pick(item.caption) && (
               <p className="text-small text-text-light dark:text-text-dark p-2">{pick(item.caption)}</p>
             )}

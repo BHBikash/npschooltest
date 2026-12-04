@@ -23,4 +23,7 @@ const admissionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Speeds up the lists that are sorted or filtered this way
+admissionSchema.index({ submittedAt: -1 });
+
 module.exports = mongoose.model("Admission", admissionSchema);

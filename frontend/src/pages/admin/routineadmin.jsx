@@ -231,7 +231,7 @@ const RoutineAdmin = () => {
           type="button"
           onClick={handleSave}
           disabled={saving || !dirty}
-          className="bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Routine"}
         </button>
@@ -247,7 +247,7 @@ const RoutineAdmin = () => {
             onClick={() => setEditLang(l.key)}
             className={`text-small px-3 py-1 rounded transition-colors ${
               editLang === l.key
-                ? "bg-primary dark:bg-primary-light text-white dark:text-text-dark"
+                ? "bg-primary dark:bg-primary-light text-white dark:text-background-dark"
                 : "border border-border-light dark:border-border-dark text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light"
             }`}
           >

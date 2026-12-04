@@ -171,7 +171,7 @@ const AdmissionForm = () => {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded py-2 hover:bg-primary-dark transition-colors disabled:opacity-60"
+        className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded py-2 hover:bg-primary-dark transition-colors disabled:opacity-60"
       >
         {status === "submitting" ? c.submitting : c.submit}
       </button>

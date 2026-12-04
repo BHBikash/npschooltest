@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/authcontext";
 import { ADMIN_BASE } from "../../utils/hosts";
@@ -24,12 +24,16 @@ const sidebarItems = [
 const sidebarLinkClass = ({ isActive }) =>
   `block px-4 py-2 rounded text-small transition-colors ${
     isActive
-      ? "bg-primary text-white dark:bg-primary-light dark:text-text-dark font-medium"
+      ? "bg-primary text-white dark:bg-primary-light dark:text-background-dark font-medium"
       : "text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark"
   }`;
 
 const AdminLayout = () => {
   const { user, logout, isSuperAdmin } = useAuth();
+
+  useEffect(() => {
+    document.title = "Admin Panel";
+  }, []);
 
   return (
     <div className="min-h-screen flex bg-background-light dark:bg-background-dark">
@@ -70,7 +74,7 @@ const AdminLayout = () => {
           </NavLink>
           <button
             onClick={logout}
-            className="w-full text-small bg-primary dark:bg-primary-light text-white dark:text-text-dark rounded px-3 py-1.5 hover:bg-primary-dark dark:hover:bg-primary transition-colors"
+            className="w-full text-small bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-3 py-1.5 hover:bg-primary-dark dark:hover:bg-accent transition-colors"
           >
             Logout
           </button>

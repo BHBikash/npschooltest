@@ -12,4 +12,7 @@ const activityLogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Old entries delete themselves after 180 days, so the log can't grow without limit
+activityLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 180 });
+
 module.exports = mongoose.model("ActivityLog", activityLogSchema);

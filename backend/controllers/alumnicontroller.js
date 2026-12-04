@@ -2,6 +2,7 @@ const asyncHandler = require("express-async-handler");
 const Alumni = require("../models/alumni");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
+const { removeUpload } = require("../services/filestorage");
 
 const getAlumni = asyncHandler(async (req, res) => {
   const alumni = await Alumni.find().sort({ batchYear: -1 });
@@ -46,9 +47,11 @@ const updateAlumni = asyncHandler(async (req, res) => {
   if (story) alumnus.story = await fillBilingualDraft({ ...story });
   if (currentPosition) alumnus.currentPosition = await fillBilingualDraft({ ...currentPosition });
   if (batchYear) alumnus.batchYear = batchYear;
+  const oldPhoto = alumnus.photo;
   if (photo !== undefined) alumnus.photo = photo;
 
   const updated = await alumnus.save();
+  if (oldPhoto && oldPhoto !== updated.photo) await removeUpload(oldPhoto);
   await logActivity(req, "Alumni", "update", `Updated alumni: ${updated.name.en}`);
   res.json(updated);
 });
@@ -60,6 +63,7 @@ const deleteAlumni = asyncHandler(async (req, res) => {
     throw new Error("Alumni entry not found");
   }
   await alumnus.deleteOne();
+  await removeUpload(alumnus.photo);
   await logActivity(req, "Alumni", "delete", `Deleted alumni: ${alumnus.name.en}`);
   res.json({ message: "Alumni entry deleted" });
 });

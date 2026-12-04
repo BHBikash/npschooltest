@@ -97,7 +97,7 @@ const Notices = () => {
                           </a>
                           <a
                             href={downloadUrl}
-                            className="text-small bg-primary dark:bg-primary-light text-white rounded px-2 py-1 hover:bg-primary-dark transition-colors whitespace-nowrap"
+                            className="text-small bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-2 py-1 hover:bg-primary-dark transition-colors whitespace-nowrap"
                           >
                             Download
                           </a>
