@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLanguage } from "../../context/languagecontext";
 import api from "../../services/api";
 import { admissionContent } from "../../content/admissioncontent";
+import { fieldClass } from "../formparts";
 
 // English or Bengali digits, plus + - ( ) and spaces
 const CONTACT_PATTERN = /^[0-9\u09E6-\u09EF+\-\s()]{6,20}$/;
@@ -14,9 +15,6 @@ const emptyForm = {
   submittedBy: "",
   website: "" // hidden trap field — real visitors never fill it
 };
-
-const inputClass =
-  "w-full border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
 
 const AdmissionForm = () => {
   const { lang } = useLanguage();
@@ -87,7 +85,7 @@ const AdmissionForm = () => {
           placeholder={c.fields.applicantName.placeholder}
           maxLength={100}
           required
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
@@ -101,7 +99,7 @@ const AdmissionForm = () => {
           value={form.gradeAppliedFor}
           onChange={handleChange}
           required
-          className={inputClass}
+          className={fieldClass}
         >
           <option value="">{c.fields.gradeAppliedFor.placeholder}</option>
           {admissionContent.classes.map((cls) => (
@@ -124,7 +122,7 @@ const AdmissionForm = () => {
           placeholder={c.fields.guardianName.placeholder}
           maxLength={100}
           required
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
@@ -142,7 +140,7 @@ const AdmissionForm = () => {
           placeholder={c.fields.contact.placeholder}
           maxLength={20}
           required
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 
@@ -157,7 +155,7 @@ const AdmissionForm = () => {
           onChange={handleChange}
           placeholder={c.fields.submittedBy.placeholder}
           maxLength={200}
-          className={inputClass}
+          className={fieldClass}
         />
       </div>
 

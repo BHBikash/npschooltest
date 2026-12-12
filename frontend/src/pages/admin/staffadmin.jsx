@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import api from "../../services/api";
 import { DESIGNATIONS, OTHER_DESIGNATION, STAFF_CATEGORIES } from "../../utils/designations";
+import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const emptyForm = {
   serial: "",
@@ -18,50 +21,15 @@ const emptyForm = {
   bioBn: ""
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const StaffAdmin = () => {
-  const [staffList, setStaffList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: staffList, loading, reload: loadStaff } = useApiList("/staff");
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
 
-  const loadStaff = () => {
-    setLoading(true);
-    api
-      .get("/staff")
-      .then((res) => setStaffList(res.data))
-      .catch(() => setStaffList([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadStaff();
-  }, []);
-
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handlePhotoChange = async (e) => {
-    const selected = e.target.files[0];
-    if (!selected) return;
-
-    setError("");
-    const formData = new FormData();
-    formData.append("photo", selected);
-
-    try {
-      setUploading(true);
-      const res = await api.post("/staff/upload-photo", formData);
-      setForm((prev) => ({ ...prev, photo: res.data.url }));
-    } catch (err) {
-      setError(err.response?.data?.message || "Photo upload failed — only JPG/PNG under 2MB allowed");
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -123,12 +91,12 @@ const StaffAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Remove this staff member? This can't be undone.")) return;
+    if (!(await confirm("Remove this staff member? This can't be undone."))) return;
     try {
       await api.delete(`/staff/${id}`);
       loadStaff();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove staff member");
+      notify(err.response?.data?.message || "Failed to remove staff member");
     }
   };
 
@@ -166,24 +134,8 @@ const StaffAdmin = () => {
           </select>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="nameEn"
-            value={form.nameEn}
-            onChange={handleChange}
-            placeholder="Name (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="nameBn"
-            value={form.nameBn}
-            onChange={handleChange}
-            placeholder="Name (Bengali)"
-            required
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="name"
+          enLabel="Name (English)" bnLabel="Name (Bengali)" enRequired bnRequired />
 
         <select
           name="designationChoice"
@@ -220,63 +172,20 @@ const StaffAdmin = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="subjectEn"
-            value={form.subjectEn}
-            onChange={handleChange}
-            placeholder="Subject (English) — optional"
-            className={inputClass}
-          />
-          <input
-            name="subjectBn"
-            value={form.subjectBn}
-            onChange={handleChange}
-            placeholder="Subject (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="subject"
+          enLabel="Subject (English) — optional" bnLabel="Subject (Bengali) — optional" />
 
-        {/* Photo upload */}
-        <div>
-          <label className="text-small text-text-muted-light dark:text-text-muted-dark block mb-1">
-            Photo
-          </label>
-          <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-1">
-            Square photo recommended (1:1 ratio), minimum 300×300px, JPG or PNG, max 2MB.
-          </p>
-
-          {!form.photo && (
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={handlePhotoChange}
-              disabled={uploading}
-              className={inputClass}
-            />
-          )}
-
-          {uploading && (
-            <p className="text-small text-text-muted-light dark:text-text-muted-dark mt-1">Uploading...</p>
-          )}
-
-          {form.photo && (
-            <div className="flex items-center gap-3 mt-1">
-              <img
-                src={form.photo}
-                alt="Preview"
-                className="w-16 h-16 rounded-full object-cover border border-border-light dark:border-border-dark"
-              />
-              <button
-                type="button"
-                onClick={() => setForm((prev) => ({ ...prev, photo: "" }))}
-                className="text-small text-red-700 dark:text-red-400"
-              >
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
+        <ImageUploadField
+          label="Photo"
+          hint="Square photo recommended (1:1 ratio), minimum 300×300px, JPG or PNG, max 2MB."
+          endpoint="/staff/upload-photo"
+          fieldName="photo"
+          shape="round"
+          value={form.photo}
+          onChange={(url) => setForm((prev) => ({ ...prev, photo: url }))}
+          onBusyChange={setUploading}
+          onError={setError}
+        />
 
         <input
           name="contact"
@@ -286,24 +195,8 @@ const StaffAdmin = () => {
           className={inputClass}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <textarea
-            name="bioEn"
-            value={form.bioEn}
-            onChange={handleChange}
-            placeholder="Bio (English) — optional"
-            rows={3}
-            className={inputClass}
-          />
-          <textarea
-            name="bioBn"
-            value={form.bioBn}
-            onChange={handleChange}
-            placeholder="Bio (Bengali) — optional"
-            rows={3}
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="bio"
+          enLabel="Bio (English) — optional" bnLabel="Bio (Bengali) — optional" rows={3} />
 
         <div className="flex gap-3">
           <button

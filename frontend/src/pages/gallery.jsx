@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api, { API_ORIGIN } from "../services/api";
-
-const resolveImage = (url) => (url && url.startsWith("/uploads") ? `${API_ORIGIN}${url}` : url);
+import { resolveUpload } from "../services/api";
+import { useApiList } from "../hooks/useapilist";
 
 // Photos in the "hero" album are used for the homepage slideshow, so they're left out here
 const isHero = (item) => (item.album || "").toLowerCase() === "hero";
@@ -11,17 +10,10 @@ const isHero = (item) => (item.album || "").toLowerCase() === "hero";
 const Gallery = () => {
   const { t } = useTranslation();
   const { pick } = useLanguage();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { items: allItems, loading } = useApiList("/gallery");
   const [activeAlbum, setActiveAlbum] = useState("all");
 
-  useEffect(() => {
-    api
-      .get("/gallery")
-      .then((res) => setItems(res.data.filter((item) => !isHero(item))))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const items = allItems.filter((item) => !isHero(item));
 
   const albums = ["all", ...new Set(items.map((i) => i.album).filter(Boolean))];
   const filteredItems = activeAlbum === "all" ? items : items.filter((i) => i.album === activeAlbum);
@@ -62,7 +54,7 @@ const Gallery = () => {
             key={item._id}
             className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg overflow-hidden"
           >
-            <img loading="lazy" decoding="async" src={resolveImage(item.imageUrl)} alt={pick(item.caption)} className="w-full h-32 object-cover" />
+            <img loading="lazy" decoding="async" src={resolveUpload(item.imageUrl)} alt={pick(item.caption)} className="w-full h-32 object-cover" />
             {pick(item.caption) && (
               <p className="text-small text-text-light dark:text-text-dark p-2">{pick(item.caption)}</p>
             )}

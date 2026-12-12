@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../context/authcontext";
-
-const inputClass =
-  "w-full border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+import { fieldClass } from "../../components/formparts";
 
 const emptyForm = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
@@ -67,7 +65,7 @@ const AdminAccount = () => {
           placeholder="Current password"
           autoComplete="current-password"
           required
-          className={inputClass}
+          className={fieldClass}
         />
         <input
           type="password"
@@ -77,7 +75,7 @@ const AdminAccount = () => {
           placeholder="New password (at least 8 characters)"
           autoComplete="new-password"
           required
-          className={inputClass}
+          className={fieldClass}
         />
         <input
           type="password"
@@ -87,7 +85,7 @@ const AdminAccount = () => {
           placeholder="Confirm new password"
           autoComplete="new-password"
           required
-          className={inputClass}
+          className={fieldClass}
         />
 
         <button

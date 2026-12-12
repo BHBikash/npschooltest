@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
+import { BilingualField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const emptyForm = {
   titleEn: "",
@@ -7,31 +10,24 @@ const emptyForm = {
   descriptionEn: "",
   descriptionBn: "",
   category: "general",
-  file: null // { url, originalName, mimeType } once uploaded
+  file: null, // { url, originalName, mimeType } once uploaded
+  notify: true // send an alert to devices that turned on notice alerts (new notices only)
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const NoticesAdmin = () => {
-  const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: notices, loading, reload: loadNotices } = useApiList("/notices");
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
-
-  const loadNotices = () => {
-    setLoading(true);
-    api
-      .get("/notices")
-      .then((res) => setNotices(res.data))
-      .catch(() => setNotices([]))
-      .finally(() => setLoading(false));
-  };
+  const [subscribers, setSubscribers] = useState(null); // how many devices have alerts on
 
   useEffect(() => {
-    loadNotices();
+    api
+      .get("/push/count")
+      .then((res) => setSubscribers(res.data.count))
+      .catch(() => setSubscribers(null));
   }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -72,6 +68,7 @@ const NoticesAdmin = () => {
       category: form.category
     };
     if (form.file) payload.file = form.file;
+    if (!editingId) payload.notify = form.notify;
 
     try {
       if (editingId) {
@@ -100,12 +97,12 @@ const NoticesAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this notice? This can't be undone.")) return;
+    if (!(await confirm("Delete this notice? This can't be undone."))) return;
     try {
       await api.delete(`/notices/${id}`);
       loadNotices();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete notice");
+      notify(err.response?.data?.message || "Failed to delete notice");
     }
   };
 
@@ -124,41 +121,11 @@ const NoticesAdmin = () => {
           {editingId ? "Edit Notice" : "Add Notice"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="titleEn"
-            value={form.titleEn}
-            onChange={handleChange}
-            placeholder="Title (English)"
-            className={inputClass}
-          />
-          <input
-            name="titleBn"
-            value={form.titleBn}
-            onChange={handleChange}
-            placeholder="Title (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="title"
+          enLabel="Title (English)" bnLabel="Title (Bengali) — optional" />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <textarea
-            name="descriptionEn"
-            value={form.descriptionEn}
-            onChange={handleChange}
-            placeholder="Description (English)"
-            rows={3}
-            className={inputClass}
-          />
-          <textarea
-            name="descriptionBn"
-            value={form.descriptionBn}
-            onChange={handleChange}
-            placeholder="Description (Bengali) — optional"
-            rows={3}
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="description"
+          enLabel="Description (English)" bnLabel="Description (Bengali) — optional" rows={3} />
 
         <select name="category" value={form.category} onChange={handleChange} className={inputClass}>
           <option value="general">General</option>
@@ -202,6 +169,26 @@ const NoticesAdmin = () => {
             </div>
           )}
         </div>
+
+        {!editingId && (
+          <label className="flex items-start gap-2 text-small text-text-light dark:text-text-dark">
+            <input
+              type="checkbox"
+              checked={form.notify}
+              onChange={(e) => setForm({ ...form, notify: e.target.checked })}
+              className="mt-1"
+            />
+            <span>
+              Send an alert to devices that turned on notice alerts
+              {subscribers !== null && (
+                <span className="text-text-muted-light dark:text-text-muted-dark">
+                  {" "}
+                  ({subscribers} {subscribers === 1 ? "device" : "devices"} subscribed)
+                </span>
+              )}
+            </span>
+          </label>
+        )}
 
         <div className="flex gap-3">
           <button

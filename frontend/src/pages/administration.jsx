@@ -1,27 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api, { API_ORIGIN } from "../services/api";
+import { resolvePhoto } from "../services/api";
 import { STAFF_CATEGORIES } from "../utils/designations";
-
-const resolvePhoto = (photo) => {
-  if (!photo) return "/placeholder-avatar.png";
-  return photo.startsWith("/uploads") ? `${API_ORIGIN}${photo}` : photo;
-};
+import { useApiList } from "../hooks/useapilist";
 
 const Administration = () => {
   const { t } = useTranslation();
   const { pick, lang } = useLanguage();
-  const [staffList, setStaffList] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api
-      .get("/staff")
-      .then((res) => setStaffList(res.data))
-      .catch(() => setStaffList([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { items: staffList, loading } = useApiList("/staff");
 
   return (
     <div className="max-w-5xl mx-auto p-6">

@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import api from "../../services/api";
+import { BilingualField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const emptyForm = {
   titleEn: "",
@@ -11,28 +14,12 @@ const emptyForm = {
   categoryBn: ""
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const EventsAdmin = () => {
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: events, loading, reload: loadEvents } = useApiList("/events");
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
-
-  const loadEvents = () => {
-    setLoading(true);
-    api
-      .get("/events")
-      .then((res) => setEvents(res.data))
-      .catch(() => setEvents([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadEvents();
-  }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -80,12 +67,12 @@ const EventsAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this event? This can't be undone.")) return;
+    if (!(await confirm("Delete this event? This can't be undone."))) return;
     try {
       await api.delete(`/events/${id}`);
       loadEvents();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete event");
+      notify(err.response?.data?.message || "Failed to delete event");
     }
   };
 
@@ -105,42 +92,11 @@ const EventsAdmin = () => {
           {editingId ? "Edit Event" : "Add Event"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="titleEn"
-            value={form.titleEn}
-            onChange={handleChange}
-            placeholder="Title (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="titleBn"
-            value={form.titleBn}
-            onChange={handleChange}
-            placeholder="Title (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="title"
+          enLabel="Title (English)" bnLabel="Title (Bengali) — optional" enRequired />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <textarea
-            name="descriptionEn"
-            value={form.descriptionEn}
-            onChange={handleChange}
-            placeholder="Description (English)"
-            rows={3}
-            className={inputClass}
-          />
-          <textarea
-            name="descriptionBn"
-            value={form.descriptionBn}
-            onChange={handleChange}
-            placeholder="Description (Bengali) — optional"
-            rows={3}
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="description"
+          enLabel="Description (English)" bnLabel="Description (Bengali) — optional" rows={3} />
 
         <input
           type="date"
@@ -151,23 +107,8 @@ const EventsAdmin = () => {
           className={inputClass}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="categoryEn"
-            value={form.categoryEn}
-            onChange={handleChange}
-            placeholder="Category (English, e.g. Sports Day)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="categoryBn"
-            value={form.categoryBn}
-            onChange={handleChange}
-            placeholder="Category (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="category"
+          enLabel="Category (English, e.g. Sports Day)" bnLabel="Category (Bengali) — optional" enRequired />
 
         <div className="flex gap-3">
           <button

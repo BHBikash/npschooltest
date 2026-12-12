@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../context/languagecontext";
 import { useTheme } from "../../context/themecontext";
 import { portalUrl } from "../../utils/hosts";
+import NotificationBell from "./notificationbell";
 import logo from "../../assets/logo-outline.jpg";
 
 const navItems = [
@@ -43,6 +44,9 @@ const portalSoonText = {
   bn: "ম্যানেজমেন্ট পোর্টাল শীঘ্রই আসছে।"
 };
 
+// Menu text in the one-line row: 13px on a small laptop, growing to 15px on a big screen
+const desktopLinkClass = (state) => linkClass(state).replace("text-small", "text-[clamp(0.8125rem,0.95vw,0.9375rem)]");
+
 const Navbar = () => {
   const { t } = useTranslation();
   const { lang, toggleLanguage } = useLanguage();
@@ -64,18 +68,19 @@ const Navbar = () => {
         <Link to="/" className="flex items-center gap-3">
           <img src={logo} alt={t("school.name")} className="h-12 w-12 object-contain" />
           <div>
-            <p className="text-h3 text-primary dark:text-primary-light leading-tight">
-              {t("school.name")}
-            </p>
             {t("school.tagline") && (
               <p className="text-small text-text-muted-light dark:text-text-muted-dark leading-tight">
                 {t("school.tagline")}
               </p>
             )}
+            <p className="text-h3 text-primary dark:text-primary-light leading-tight">
+              {t("school.name")}
+            </p>
           </div>
         </Link>
 
         <div className="flex items-center gap-3">
+          <NotificationBell />
           <button
             onClick={toggleTheme}
             aria-label="Toggle dark mode"
@@ -115,16 +120,16 @@ const Navbar = () => {
       </div>
 
       {/* Full nav row — desktop (lg and up) only, centered */}
-      <div className="hidden lg:flex items-center justify-center flex-wrap gap-6 px-6 pb-3">
+      <div className="hidden min-[1200px]:flex items-center justify-center flex-nowrap whitespace-nowrap gap-x-[clamp(0.5rem,1.1vw,1.5rem)] px-6 pb-3">
         {navItems.map((item) => (
-          <NavLink key={item.key} to={item.path} className={linkClass} end={item.path === "/"}>
+          <NavLink key={item.key} to={item.path} className={desktopLinkClass} end={item.path === "/"}>
             {t(`nav.${item.key}`)}
           </NavLink>
         ))}
       </div>
 
       {/* Condensed nav row — below lg: primary links + hamburger, same line, centered */}
-      <div className="flex lg:hidden items-center justify-center flex-wrap gap-6 px-6 pb-3">
+      <div className="flex min-[1200px]:hidden items-center justify-center flex-wrap gap-6 px-6 pb-3">
         {primaryNavItems.map((item) => (
           <NavLink key={item.key} to={item.path} className={linkClass} end={item.path === "/"}>
             {t(`nav.${item.key}`)}
@@ -141,7 +146,7 @@ const Navbar = () => {
 
       {/* Hamburger dropdown — remaining links, below lg only */}
       {menuOpen && (
-        <div className="lg:hidden flex flex-col items-center gap-3 px-6 pb-4 border-t border-border-light dark:border-border-dark pt-3">
+        <div className="min-[1200px]:hidden flex flex-col items-center gap-3 px-6 pb-4 border-t border-border-light dark:border-border-dark pt-3">
           {secondaryNavItems.map((item) => (
             <NavLink
               key={item.key}

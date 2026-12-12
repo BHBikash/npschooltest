@@ -1,21 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api from "../services/api";
+import { useApiList } from "../hooks/useapilist";
 
 const Transportation = () => {
   const { t } = useTranslation();
   const { pick } = useLanguage();
-  const [routes, setRoutes] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api
-      .get("/routes")
-      .then((res) => setRoutes(res.data))
-      .catch(() => setRoutes([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { items: routes, loading } = useApiList("/routes");
 
   return (
     <div className="max-w-4xl mx-auto p-6">

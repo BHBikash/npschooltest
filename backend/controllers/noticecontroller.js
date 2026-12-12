@@ -4,6 +4,7 @@ const Notice = require("../models/notice");
 const { fillBilingualDraft } = require("../services/translateservice");
 const logActivity = require("../services/activitylogger");
 const { removeUpload } = require("../services/filestorage");
+const { notifyNoticeSubscribers } = require("../services/pushsender");
 
 const getNotices = asyncHandler(async (req, res) => {
   const notices = await Notice.find().sort({ datePosted: -1 });
@@ -56,6 +57,12 @@ const createNotice = asyncHandler(async (req, res) => {
 
   const saved = await notice.save();
   await logActivity(req, "Notice", "create", `Created notice: ${saved.title.en}`);
+
+  // Alert the phones and computers that turned on notice notifications (done in the background,
+  // so publishing is never slowed down or blocked). The admin form can switch this off per notice.
+  if (req.body.notify !== false) {
+    notifyNoticeSubscribers(saved).catch((err) => console.error("Notice alert failed:", err.message));
+  }
   res.status(201).json(saved);
 });
 

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/authcontext";
+import { FeedbackProvider } from "./feedback";
 import { ADMIN_BASE } from "../../utils/hosts";
 import logo from "../../assets/logo-outline.jpg";
 
@@ -83,7 +84,9 @@ const AdminLayout = () => {
 
       {/* Main content area — child admin routes render here */}
       <main className="flex-1 p-6 overflow-y-auto min-w-0">
-        <Outlet />
+        <FeedbackProvider>
+          <Outlet />
+        </FeedbackProvider>
       </main>
     </div>
   );

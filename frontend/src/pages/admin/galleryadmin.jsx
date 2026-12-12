@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from "react";
-import api, { API_ORIGIN } from "../../services/api";
+import React, { useState } from "react";
+import api, { resolveUpload } from "../../services/api";
+import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const HERO_ALBUM = "hero";
 const NEW_ALBUM = "__new__";
@@ -12,30 +15,12 @@ const emptyForm = {
   customAlbum: ""
 };
 
-const resolveImage = (url) => (url && url.startsWith("/uploads") ? `${API_ORIGIN}${url}` : url);
-
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const GalleryAdmin = () => {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: items, loading, reload: loadItems } = useApiList("/gallery");
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
-
-  const loadItems = () => {
-    setLoading(true);
-    api
-      .get("/gallery")
-      .then((res) => setItems(res.data))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadItems();
-  }, []);
 
   // Albums already in use (the two built-in choices are listed separately)
   const existingAlbums = [...new Set(items.map((i) => i.album).filter(Boolean))].filter(
@@ -43,25 +28,6 @@ const GalleryAdmin = () => {
   );
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handleImageChange = async (e) => {
-    const selected = e.target.files[0];
-    if (!selected) return;
-
-    setError("");
-    const formData = new FormData();
-    formData.append("image", selected);
-
-    try {
-      setUploading(true);
-      const res = await api.post("/gallery/upload-image", formData);
-      setForm((prev) => ({ ...prev, imageUrl: res.data.url }));
-    } catch (err) {
-      setError(err.response?.data?.message || "Image upload failed — only JPG/PNG under 2MB allowed");
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,12 +51,12 @@ const GalleryAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Remove this image? This can't be undone.")) return;
+    if (!(await confirm("Remove this image? This can't be undone."))) return;
     try {
       await api.delete(`/gallery/${id}`);
       loadItems();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove image");
+      notify(err.response?.data?.message || "Failed to remove image");
     }
   };
 
@@ -143,59 +109,20 @@ const GalleryAdmin = () => {
           )}
         </div>
 
-        {/* Image upload */}
-        <div>
-          <label className="text-small text-text-muted-light dark:text-text-muted-dark block mb-1">Image</label>
-          <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-1">JPG or PNG, max 2MB.</p>
+        <ImageUploadField
+          label="Image"
+          hint="JPG or PNG, max 2MB."
+          endpoint="/gallery/upload-image"
+          fieldName="image"
+          shape="square"
+          value={form.imageUrl}
+          onChange={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+          onBusyChange={setUploading}
+          onError={setError}
+        />
 
-          {!form.imageUrl && (
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={handleImageChange}
-              disabled={uploading}
-              className={inputClass}
-            />
-          )}
-
-          {uploading && (
-            <p className="text-small text-text-muted-light dark:text-text-muted-dark mt-1">Uploading...</p>
-          )}
-
-          {form.imageUrl && (
-            <div className="flex items-center gap-3 mt-1">
-              <img
-                src={resolveImage(form.imageUrl)}
-                alt="Preview"
-                className="w-20 h-20 object-cover rounded border border-border-light dark:border-border-dark"
-              />
-              <button
-                type="button"
-                onClick={() => setForm((prev) => ({ ...prev, imageUrl: "" }))}
-                className="text-small text-red-700 dark:text-red-400"
-              >
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="captionEn"
-            value={form.captionEn}
-            onChange={handleChange}
-            placeholder="Caption (English) — optional"
-            className={inputClass}
-          />
-          <input
-            name="captionBn"
-            value={form.captionBn}
-            onChange={handleChange}
-            placeholder="Caption (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="caption"
+          enLabel="Caption (English) — optional" bnLabel="Caption (Bengali) — optional" />
 
         <button
           type="submit"
@@ -221,7 +148,7 @@ const GalleryAdmin = () => {
               key={item._id}
               className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg overflow-hidden"
             >
-              <img src={resolveImage(item.imageUrl)} alt={item.caption?.en || ""} className="w-full h-28 object-cover" />
+              <img src={resolveUpload(item.imageUrl)} alt={item.caption?.en || ""} className="w-full h-28 object-cover" />
               <div className="p-2">
                 <p className="text-small text-text-light dark:text-text-dark truncate">{item.caption?.en}</p>
                 <p className="text-small text-text-muted-light dark:text-text-muted-dark truncate">

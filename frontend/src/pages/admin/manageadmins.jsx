@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
-
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+import { inputClass } from "../../components/formparts";
+import { useFeedback } from "../../components/admin/feedback";
 
 const ManageAdmins = () => {
+  const { confirm, notify } = useFeedback();
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -41,12 +41,12 @@ const ManageAdmins = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Remove this admin's access? They will no longer be able to log in.")) return;
+    if (!(await confirm("Remove this admin's access? They will no longer be able to log in."))) return;
     try {
       await api.delete(`/admin-users/${id}`);
       loadAdmins();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove admin");
+      notify(err.response?.data?.message || "Failed to remove admin");
     }
   };
 

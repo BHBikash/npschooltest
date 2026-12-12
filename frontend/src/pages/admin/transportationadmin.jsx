@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import api from "../../services/api";
+import { BilingualField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const emptyForm = {
   routeNameEn: "",
@@ -11,28 +14,12 @@ const emptyForm = {
   staffContact: ""
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const TransportationAdmin = () => {
-  const [routes, setRoutes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: routes, loading, reload: loadRoutes } = useApiList("/routes");
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
-
-  const loadRoutes = () => {
-    setLoading(true);
-    api
-      .get("/routes")
-      .then((res) => setRoutes(res.data))
-      .catch(() => setRoutes([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadRoutes();
-  }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -94,12 +81,12 @@ const TransportationAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this route? This can't be undone.")) return;
+    if (!(await confirm("Delete this route? This can't be undone."))) return;
     try {
       await api.delete(`/routes/${id}`);
       loadRoutes();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete route");
+      notify(err.response?.data?.message || "Failed to delete route");
     }
   };
 
@@ -118,24 +105,8 @@ const TransportationAdmin = () => {
           {editingId ? "Edit Route" : "Add Route"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="routeNameEn"
-            value={form.routeNameEn}
-            onChange={handleChange}
-            placeholder="Route Name (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="routeNameBn"
-            value={form.routeNameBn}
-            onChange={handleChange}
-            placeholder="Route Name (Bengali)"
-            required
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="routeName"
+          enLabel="Route Name (English)" bnLabel="Route Name (Bengali)" enRequired bnRequired />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input

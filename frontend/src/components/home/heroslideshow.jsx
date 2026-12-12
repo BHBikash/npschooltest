@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_ORIGIN } from "../../services/api";
-
-const resolveImage = (url) => (url && url.startsWith("/uploads") ? `${API_ORIGIN}${url}` : url);
+import { resolveUpload } from "../../services/api";
 
 // Full-width hero. `slides` are Gallery items from the "hero" album (already limited to 4).
 // With 0 slides it shows a plain coffee-colored banner; with 1 it stays still; with 2+ it
@@ -30,7 +28,7 @@ const HeroSlideshow = ({ slides, title, tagline, applyLabel, noticesLabel, fontC
       {slides.map((slide, i) => (
         <img
           key={slide._id}
-          src={resolveImage(slide.imageUrl)}
+          src={resolveUpload(slide.imageUrl)}
           alt=""
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${
             i === index ? "opacity-100" : "opacity-0"

@@ -1,26 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api, { API_ORIGIN } from "../services/api";
-
-const resolvePhoto = (photo) => {
-  if (!photo) return "/placeholder-avatar.png";
-  return photo.startsWith("/uploads") ? `${API_ORIGIN}${photo}` : photo;
-};
+import { resolvePhoto } from "../services/api";
+import { useApiList } from "../hooks/useapilist";
 
 const Alumni = () => {
   const { t } = useTranslation();
   const { pick } = useLanguage();
-  const [alumniList, setAlumniList] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api
-      .get("/alumni")
-      .then((res) => setAlumniList(res.data))
-      .catch(() => setAlumniList([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { items: alumniList, loading } = useApiList("/alumni");
 
   return (
     <div className="max-w-5xl mx-auto p-6">

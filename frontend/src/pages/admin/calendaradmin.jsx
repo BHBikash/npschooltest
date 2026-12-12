@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
 import { STAGES } from "../../utils/academicstructure";
+import { BilingualField, inputClass } from "../../components/formparts";
+import { useFeedback } from "../../components/admin/feedback";
 
 const TYPES = ["holiday", "exam", "event", "other"];
 
@@ -15,9 +17,6 @@ const typeColor = {
 
 const emptyForm = { titleEn: "", titleBn: "", dateFrom: "", dateTo: "", type: "holiday", stage: "all" };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const formatDate = (value) =>
   new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -29,6 +28,7 @@ const dateText = (entry) =>
 const appliesLabel = (stage) => APPLIES_TO.find((a) => a.value === stage)?.label || stage;
 
 const CalendarAdmin = () => {
+  const { confirm, notify } = useFeedback();
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
   const [entries, setEntries] = useState([]);
@@ -108,12 +108,12 @@ const CalendarAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this calendar entry?")) return;
+    if (!(await confirm("Delete this calendar entry?"))) return;
     try {
       await api.delete(`/calendar/${id}`);
       loadEntries();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete the entry.");
+      notify(err.response?.data?.message || "Failed to delete the entry.");
     }
   };
 
@@ -132,23 +132,8 @@ const CalendarAdmin = () => {
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">{editingId ? "Edit Entry" : "Add Entry"}</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="titleEn"
-            value={form.titleEn}
-            onChange={handleChange}
-            placeholder="Title (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="titleBn"
-            value={form.titleBn}
-            onChange={handleChange}
-            placeholder="Title (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="title"
+          enLabel="Title (English)" bnLabel="Title (Bengali) — optional" enRequired />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="text-small text-text-muted-light dark:text-text-muted-dark">

@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from "react";
-import api, { API_ORIGIN } from "../../services/api";
+import React, { useState } from "react";
+import api from "../../services/api";
+import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const CATEGORIES = ["academic", "sports", "extracurricular"];
 
@@ -13,50 +16,15 @@ const emptyForm = {
   year: ""
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const ToppersAdmin = () => {
-  const [toppers, setToppers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: toppers, loading, reload: loadToppers } = useApiList("/toppers");
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
 
-  const loadToppers = () => {
-    setLoading(true);
-    api
-      .get("/toppers")
-      .then((res) => setToppers(res.data))
-      .catch(() => setToppers([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadToppers();
-  }, []);
-
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handlePhotoChange = async (e) => {
-    const selected = e.target.files[0];
-    if (!selected) return;
-
-    setError("");
-    const formData = new FormData();
-    formData.append("photo", selected);
-
-    try {
-      setUploading(true);
-      const res = await api.post("/toppers/upload-photo", formData);
-      setForm((prev) => ({ ...prev, photo: res.data.url }));
-    } catch (err) {
-      setError(err.response?.data?.message || "Photo upload failed — only JPG/PNG under 2MB allowed");
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -103,12 +71,12 @@ const ToppersAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Remove this topper entry? This can't be undone.")) return;
+    if (!(await confirm("Remove this topper entry? This can't be undone."))) return;
     try {
       await api.delete(`/toppers/${id}`);
       loadToppers();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove topper entry");
+      notify(err.response?.data?.message || "Failed to remove topper entry");
     }
   };
 
@@ -128,24 +96,8 @@ const ToppersAdmin = () => {
           {editingId ? "Edit Topper" : "Add Topper"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="studentNameEn"
-            value={form.studentNameEn}
-            onChange={handleChange}
-            placeholder="Student Name (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="studentNameBn"
-            value={form.studentNameBn}
-            onChange={handleChange}
-            placeholder="Student Name (Bengali)"
-            required
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="studentName"
+          enLabel="Student Name (English)" bnLabel="Student Name (Bengali)" enRequired bnRequired />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select name="category" value={form.category} onChange={handleChange} className={inputClass}>
@@ -165,65 +117,20 @@ const ToppersAdmin = () => {
           />
         </div>
 
-        {/* Photo upload */}
-        <div>
-          <label className="text-small text-text-muted-light dark:text-text-muted-dark block mb-1">
-            Photo
-          </label>
-          <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-1">
-            Square photo recommended, JPG or PNG, max 2MB.
-          </p>
+        <ImageUploadField
+          label="Photo"
+          hint="Square photo recommended, JPG or PNG, max 2MB."
+          endpoint="/toppers/upload-photo"
+          fieldName="photo"
+          shape="round"
+          value={form.photo}
+          onChange={(url) => setForm((prev) => ({ ...prev, photo: url }))}
+          onBusyChange={setUploading}
+          onError={setError}
+        />
 
-          {!form.photo && (
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={handlePhotoChange}
-              disabled={uploading}
-              className={inputClass}
-            />
-          )}
-
-          {uploading && (
-            <p className="text-small text-text-muted-light dark:text-text-muted-dark mt-1">Uploading...</p>
-          )}
-
-          {form.photo && (
-            <div className="flex items-center gap-3 mt-1">
-              <img
-                src={form.photo.startsWith("/uploads") ? `${API_ORIGIN}${form.photo}` : form.photo}
-                alt="Preview"
-                className="w-16 h-16 rounded-full object-cover border border-border-light dark:border-border-dark"
-              />
-              <button
-                type="button"
-                onClick={() => setForm((prev) => ({ ...prev, photo: "" }))}
-                className="text-small text-red-700 dark:text-red-400"
-              >
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <textarea
-            name="achievementEn"
-            value={form.achievementEn}
-            onChange={handleChange}
-            placeholder="Achievement (English)"
-            rows={2}
-            className={inputClass}
-          />
-          <textarea
-            name="achievementBn"
-            value={form.achievementBn}
-            onChange={handleChange}
-            placeholder="Achievement (Bengali) — optional"
-            rows={2}
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="achievement"
+          enLabel="Achievement (English)" bnLabel="Achievement (Bengali) — optional" rows={2} />
 
         <div className="flex gap-3">
           <button

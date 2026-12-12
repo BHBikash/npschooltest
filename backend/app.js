@@ -17,6 +17,7 @@ const activityRoutes = require("./routes/activityroutes");
 const adminUserRoutes = require("./routes/adminuserroutes");
 const routineRoutes = require("./routes/routineroutes");
 const calendarRoutes = require("./routes/calendarroutes");
+const pushRoutes = require("./routes/pushroutes");
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use("/api/activity", activityRoutes);
 app.use("/api/admin-users", adminUserRoutes);
 app.use("/api/routine", routineRoutes); // class routine tables
 app.use("/api/calendar", calendarRoutes); // academic calendar entries
+app.use("/api/push", pushRoutes); // notice alerts (push notifications)
 
 app.use("/api", (req, res) => res.status(404).json({ success: false, message: "Route not found" }));
 

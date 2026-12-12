@@ -2,13 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api, { API_ORIGIN } from "../services/api";
+import api, { resolveUpload } from "../services/api";
 import { schoolContent } from "../content/schoolcontent";
 import { homeContent } from "../content/homecontent";
 import HeroSlideshow from "../components/home/heroslideshow";
 import TopperTicker from "../components/layout/topperticker";
-
-const resolveImage = (url) => (url && url.startsWith("/uploads") ? `${API_ORIGIN}${url}` : url);
 
 // Photos in the Gallery album named "hero" feed the slideshow instead of the gallery grid
 const isHero = (item) => (item.album || "").toLowerCase() === "hero";
@@ -184,7 +182,7 @@ const Home = () => {
             {previewPhotos.map((item) => (
               <Link key={item._id} to="/gallery">
                 <img loading="lazy" decoding="async"
-                  src={resolveImage(item.imageUrl)}
+                  src={resolveUpload(item.imageUrl)}
                   alt={pick(item.caption)}
                   className="w-full h-32 object-cover rounded-lg border border-border-light dark:border-border-dark"
                 />

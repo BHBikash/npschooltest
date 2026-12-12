@@ -2,9 +2,8 @@ import React, { useEffect, useState } from "react";
 import api from "../../services/api";
 import { STAGES } from "../../utils/academicstructure";
 import { periodLabel, periodNumbers } from "../../utils/periodlabels";
-
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+import { inputClass } from "../../components/formparts";
+import { useFeedback } from "../../components/admin/feedback";
 
 const cellInputClass =
   "w-full border border-border-light dark:border-border-dark rounded px-2 py-1 text-small bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
@@ -44,6 +43,7 @@ const normalize = (data) => {
 };
 
 const RoutineAdmin = () => {
+  const { confirm, notify } = useFeedback();
   const [stage, setStage] = useState(STAGES[0].value);
   const [editLang, setEditLang] = useState("bn");
   const [grid, setGrid] = useState({ slots: [], rows: [] });
@@ -76,8 +76,8 @@ const RoutineAdmin = () => {
     setSuccess("");
   };
 
-  const handleStageChange = (value) => {
-    if (dirty && !window.confirm("You have unsaved changes. Switch stage and lose them?")) return;
+  const handleStageChange = async (value) => {
+    if (dirty && !(await confirm("You have unsaved changes. Switch stage and lose them?"))) return;
     setStage(value);
   };
 
@@ -88,8 +88,8 @@ const RoutineAdmin = () => {
       rows: g.rows.map((r) => ({ ...r, cells: [...r.cells, emptyCell()] }))
     }));
 
-  const removeSlot = (index) => {
-    if (!window.confirm("Remove this column and everything typed in it?")) return;
+  const removeSlot = async (index) => {
+    if (!(await confirm("Remove this column and everything typed in it?"))) return;
     edit((g) => ({
       slots: g.slots.filter((_, i) => i !== index),
       rows: g.rows.map((r) => ({ ...r, cells: r.cells.filter((_, i) => i !== index) }))
@@ -106,8 +106,8 @@ const RoutineAdmin = () => {
   const addRow = () =>
     edit((g) => ({ ...g, rows: [...g.rows, { label: blank(), cells: g.slots.map(() => emptyCell()) }] }));
 
-  const removeRow = (index) => {
-    if (!window.confirm("Remove this row?")) return;
+  const removeRow = async (index) => {
+    if (!(await confirm("Remove this row?"))) return;
     edit((g) => ({ ...g, rows: g.rows.filter((_, i) => i !== index) }));
   };
 

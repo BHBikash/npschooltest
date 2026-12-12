@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from "react";
-import api, { API_ORIGIN } from "../../services/api";
+import React, { useState } from "react";
+import api from "../../services/api";
+import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
+import { useApiList } from "../../hooks/useapilist";
+import { useFeedback } from "../../components/admin/feedback";
 
 const emptyForm = {
   nameEn: "",
@@ -12,50 +15,15 @@ const emptyForm = {
   currentPositionBn: ""
 };
 
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
-
 const AlumniAdmin = () => {
-  const [alumniList, setAlumniList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { confirm, notify } = useFeedback();
+  const { items: alumniList, loading, reload: loadAlumni } = useApiList("/alumni");
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
 
-  const loadAlumni = () => {
-    setLoading(true);
-    api
-      .get("/alumni")
-      .then((res) => setAlumniList(res.data))
-      .catch(() => setAlumniList([]))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadAlumni();
-  }, []);
-
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const handlePhotoChange = async (e) => {
-    const selected = e.target.files[0];
-    if (!selected) return;
-
-    setError("");
-    const formData = new FormData();
-    formData.append("photo", selected);
-
-    try {
-      setUploading(true);
-      const res = await api.post("/alumni/upload-photo", formData);
-      setForm((prev) => ({ ...prev, photo: res.data.url }));
-    } catch (err) {
-      setError(err.response?.data?.message || "Photo upload failed — only JPG/PNG under 2MB allowed");
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -103,12 +71,12 @@ const AlumniAdmin = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Remove this alumni entry? This can't be undone.")) return;
+    if (!(await confirm("Remove this alumni entry? This can't be undone."))) return;
     try {
       await api.delete(`/alumni/${id}`);
       loadAlumni();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove alumni entry");
+      notify(err.response?.data?.message || "Failed to remove alumni entry");
     }
   };
 
@@ -128,24 +96,8 @@ const AlumniAdmin = () => {
           {editingId ? "Edit Alumni" : "Add Alumni"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="nameEn"
-            value={form.nameEn}
-            onChange={handleChange}
-            placeholder="Name (English)"
-            required
-            className={inputClass}
-          />
-          <input
-            name="nameBn"
-            value={form.nameBn}
-            onChange={handleChange}
-            placeholder="Name (Bengali)"
-            required
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="name"
+          enLabel="Name (English)" bnLabel="Name (Bengali)" enRequired bnRequired />
 
         <input
           name="batchYear"
@@ -156,82 +108,23 @@ const AlumniAdmin = () => {
           className={inputClass}
         />
 
-        {/* Photo upload */}
-        <div>
-          <label className="text-small text-text-muted-light dark:text-text-muted-dark block mb-1">
-            Photo
-          </label>
-          <p className="text-small text-text-muted-light dark:text-text-muted-dark mb-1">
-            Square photo recommended, JPG or PNG, max 2MB.
-          </p>
+        <ImageUploadField
+          label="Photo"
+          hint="Square photo recommended, JPG or PNG, max 2MB."
+          endpoint="/alumni/upload-photo"
+          fieldName="photo"
+          shape="round"
+          value={form.photo}
+          onChange={(url) => setForm((prev) => ({ ...prev, photo: url }))}
+          onBusyChange={setUploading}
+          onError={setError}
+        />
 
-          {!form.photo && (
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={handlePhotoChange}
-              disabled={uploading}
-              className={inputClass}
-            />
-          )}
+        <BilingualField form={form} onChange={handleChange} name="currentPosition"
+          enLabel="Current Position (English) — optional" bnLabel="Current Position (Bengali) — optional" />
 
-          {uploading && (
-            <p className="text-small text-text-muted-light dark:text-text-muted-dark mt-1">Uploading...</p>
-          )}
-
-          {form.photo && (
-            <div className="flex items-center gap-3 mt-1">
-              <img
-                src={form.photo.startsWith("/uploads") ? `${API_ORIGIN}${form.photo}` : form.photo}
-                alt="Preview"
-                className="w-16 h-16 rounded-full object-cover border border-border-light dark:border-border-dark"
-              />
-              <button
-                type="button"
-                onClick={() => setForm((prev) => ({ ...prev, photo: "" }))}
-                className="text-small text-red-700 dark:text-red-400"
-              >
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            name="currentPositionEn"
-            value={form.currentPositionEn}
-            onChange={handleChange}
-            placeholder="Current Position (English) — optional"
-            className={inputClass}
-          />
-          <input
-            name="currentPositionBn"
-            value={form.currentPositionBn}
-            onChange={handleChange}
-            placeholder="Current Position (Bengali) — optional"
-            className={inputClass}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <textarea
-            name="storyEn"
-            value={form.storyEn}
-            onChange={handleChange}
-            placeholder="Story / Achievement (English) — optional"
-            rows={3}
-            className={inputClass}
-          />
-          <textarea
-            name="storyBn"
-            value={form.storyBn}
-            onChange={handleChange}
-            placeholder="Story / Achievement (Bengali) — optional"
-            rows={3}
-            className={inputClass}
-          />
-        </div>
+        <BilingualField form={form} onChange={handleChange} name="story"
+          enLabel="Story / Achievement (English) — optional" bnLabel="Story / Achievement (Bengali) — optional" rows={3} />
 
         <div className="flex gap-3">
           <button

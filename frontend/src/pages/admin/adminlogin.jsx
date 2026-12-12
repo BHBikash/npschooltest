@@ -5,9 +5,7 @@ import { useAuth } from "../../context/authcontext";
 import { ADMIN_BASE } from "../../utils/hosts";
 import api from "../../services/api";
 import logo from "../../assets/logo-outline.jpg";
-
-const inputClass =
-  "w-full border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+import { fieldClass } from "../../components/formparts";
 
 // Sign-in page for School Admins and the Super Admin. Students, teachers and staff
 // log in through the management portal instead (the public site's Login button).
@@ -69,7 +67,7 @@ const AdminLogin = () => {
             placeholder="Email"
             autoComplete="username"
             required
-            className={inputClass}
+            className={fieldClass}
           />
           <input
             name="password"
@@ -79,7 +77,7 @@ const AdminLogin = () => {
             placeholder="Password"
             autoComplete="current-password"
             required
-            className={inputClass}
+            className={fieldClass}
           />
           <button
             type="submit"

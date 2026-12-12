@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../context/languagecontext";
-import api, { API_ORIGIN } from "../../services/api";
-
-const resolvePhoto = (photo) => {
-  if (!photo) return "/placeholder-avatar.png";
-  return photo.startsWith("/uploads") ? `${API_ORIGIN}${photo}` : photo;
-};
+import api, { resolvePhoto } from "../../services/api";
 
 const TopperTicker = () => {
   const { t } = useTranslation();

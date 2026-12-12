@@ -6,6 +6,13 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 // Origin without "/api" — used to build direct links to statically-served files (uploads)
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 
+// Turns a saved upload path ("/uploads/staff/123.jpg") into a full address the browser can load.
+// Links to other websites and empty values pass through unchanged.
+export const resolveUpload = (url) => (url && url.startsWith("/uploads") ? `${API_ORIGIN}${url}` : url || "");
+
+// Same, but shows the grey silhouette when there is no photo
+export const resolvePhoto = (url) => resolveUpload(url) || "/placeholder-avatar.png";
+
 const api = axios.create({
   baseURL: API_BASE_URL
 });

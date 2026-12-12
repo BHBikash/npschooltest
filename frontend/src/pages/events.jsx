@@ -1,21 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/languagecontext";
-import api from "../services/api";
+import { useApiList } from "../hooks/useapilist";
 
 const Events = () => {
   const { t } = useTranslation();
   const { pick } = useLanguage();
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api
-      .get("/events")
-      .then((res) => setEvents(res.data))
-      .catch(() => setEvents([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { items: events, loading } = useApiList("/events");
 
   return (
     <div className="max-w-3xl mx-auto p-6">

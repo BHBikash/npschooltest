@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
-
-const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+import { inputClass } from "../../components/formparts";
+import { useFeedback } from "../../components/admin/feedback";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -38,7 +37,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
   const saveNote = () => send({ visitDate: visitDate || null, remarks });
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete the application from ${application.applicantName}? This can't be undone.`)) return;
+    if (!(await confirm(`Delete the application from ${application.applicantName}? This can't be undone.`))) return;
     setBusy(true);
     setError("");
     try {
@@ -172,6 +171,7 @@ const FILTERS = [
 ];
 
 const AdmissionsAdmin = () => {
+  const { confirm, notify } = useFeedback();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");

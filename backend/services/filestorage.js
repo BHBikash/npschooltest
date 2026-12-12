@@ -18,4 +18,4 @@ const removeUpload = async (publicPath) => {
   }
 };
 
-module.exports = { removeUpload, uploadsRoot };
+module.exports = { removeUpload };
