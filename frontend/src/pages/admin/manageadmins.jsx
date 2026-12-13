@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../services/api";
 import { inputClass } from "../../components/formparts";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader } from "../../components/admin/adminui";
 
 const ManageAdmins = () => {
   const { confirm, notify } = useFeedback();
@@ -52,15 +53,14 @@ const ManageAdmins = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Manage Admins</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="Manage Admins">
         Create School Admin accounts and manage their access.
-      </p>
+      </PageHeader>
 
       {/* Create form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 mb-8 flex flex-col gap-3 max-w-md"
+        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 mb-8 flex flex-col gap-3 max-w-md shadow-sm"
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">Add School Admin</h2>
         <input
@@ -105,9 +105,9 @@ const ManageAdmins = () => {
       {loading && <p className="text-small text-text-muted-light dark:text-text-muted-dark">Loading...</p>}
 
       {!loading && (
-        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg divide-y divide-border-light dark:divide-border-dark">
+        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl divide-y divide-border-light dark:divide-border-dark shadow-sm overflow-hidden">
           {admins.map((admin) => (
-            <div key={admin._id} className="px-4 py-3 flex items-center justify-between gap-4">
+            <div key={admin._id} className="px-4 py-3 flex items-center justify-between gap-4 transition-colors hover:bg-background-light/60 dark:hover:bg-background-dark/60">
               <div>
                 <p className="text-small text-text-light dark:text-text-dark font-medium">
                   {admin.name}{" "}
@@ -120,7 +120,7 @@ const ManageAdmins = () => {
               {admin.role !== "superadmin" && (
                 <button
                   onClick={() => handleDelete(admin._id)}
-                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded-lg px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
                   Remove
                 </button>

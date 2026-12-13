@@ -4,6 +4,7 @@ import { STAGES } from "../../utils/academicstructure";
 import { periodLabel, periodNumbers } from "../../utils/periodlabels";
 import { inputClass } from "../../components/formparts";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader } from "../../components/admin/adminui";
 
 const cellInputClass =
   "w-full border border-border-light dark:border-border-dark rounded px-2 py-1 text-small bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
@@ -205,12 +206,11 @@ const RoutineAdmin = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Class Routine</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="Class Routine">
         One table per stage, like the printed routine. Add the period columns first (just the times), then add a
         row for each class or section and type the subject and teacher in each box. Every box is kept in both
         languages — use "Typing in" to switch which language you are filling.
-      </p>
+      </PageHeader>
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <select value={stage} onChange={(e) => handleStageChange(e.target.value)} className={inputClass}>
@@ -231,7 +231,7 @@ const RoutineAdmin = () => {
           type="button"
           onClick={handleSave}
           disabled={saving || !dirty}
-          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50 font-medium shadow-sm dark:hover:bg-accent"
         >
           {saving ? "Saving..." : "Save Routine"}
         </button>
@@ -278,7 +278,7 @@ const RoutineAdmin = () => {
       )}
 
       {!loading && grid.slots.length > 0 && (
-        <div className="overflow-x-auto bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg">
+        <div className="overflow-x-auto bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl shadow-sm">
           <table className="border-collapse text-small min-w-max">
             <thead>
               <tr>
@@ -365,7 +365,7 @@ const RoutineAdmin = () => {
                       <button
                         type="button"
                         onClick={() => removeRow(rowIndex)}
-                        className="text-xs border border-red-700 dark:border-red-400 rounded px-2 py-0.5 text-red-700 dark:text-red-400"
+                        className="text-xs border border-red-700 dark:border-red-400 rounded-lg px-2 py-0.5 text-red-700 dark:text-red-400"
                       >
                         Delete
                       </button>

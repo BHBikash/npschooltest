@@ -51,7 +51,7 @@ const AdminLogin = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background-light dark:bg-background-dark p-6">
-      <div className="w-full max-w-sm bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-6">
+      <div className="w-full max-w-sm bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-6 shadow-sm">
         <div className="flex flex-col items-center mb-6 text-center">
           <img src={logo} alt="" className="h-16 w-16 object-contain mb-3" />
           <h1 className="text-h3 text-primary dark:text-primary-light">{t("school.name")}</h1>

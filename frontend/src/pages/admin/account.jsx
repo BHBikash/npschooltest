@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../context/authcontext";
 import { fieldClass } from "../../components/formparts";
+import { PageHeader } from "../../components/admin/adminui";
 
 const emptyForm = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
@@ -46,14 +47,13 @@ const AdminAccount = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">My Account</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="My Account">
         Signed in as {user?.name} <span className="capitalize">({user?.role})</span>.
-      </p>
+      </PageHeader>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 flex flex-col gap-3 max-w-md"
+        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 flex flex-col gap-3 max-w-md shadow-sm"
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">Change password</h2>
 
@@ -91,7 +91,7 @@ const AdminAccount = () => {
         <button
           type="submit"
           disabled={saving}
-          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-60 self-start"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-60 self-start font-medium shadow-sm dark:hover:bg-accent"
         >
           {saving ? "Saving..." : "Change password"}
         </button>

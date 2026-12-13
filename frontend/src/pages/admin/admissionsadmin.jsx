@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import api from "../../services/api";
 import { inputClass } from "../../components/formparts";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader, EmptyState } from "../../components/admin/adminui";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -137,7 +138,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
           type="button"
           onClick={saveNote}
           disabled={!dirty || busy}
-          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50 font-medium shadow-sm dark:hover:bg-accent"
         >
           Save
         </button>
@@ -155,7 +156,7 @@ const ApplicationCard = ({ application, onChanged, onDeleted }) => {
           type="button"
           onClick={handleDelete}
           disabled={busy}
-          className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors disabled:opacity-50"
+          className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded-lg px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors disabled:opacity-50"
         >
           Delete
         </button>
@@ -209,11 +210,10 @@ const AdmissionsAdmin = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Admissions</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-4">
+      <PageHeader title="Admissions">
         Applications from the public form appear here, newest first. Call the guardian, then mark the application as
         contacted. You can also note the date a guardian plans to visit.
-      </p>
+      </PageHeader>
 
       <div className="flex flex-wrap gap-2 mb-4">
         {FILTERS.map((f) => (
@@ -241,7 +241,7 @@ const AdmissionsAdmin = () => {
       {loading && <p className="text-small text-text-muted-light dark:text-text-muted-dark">Loading...</p>}
 
       {!loading && visible.length === 0 && (
-        <p className="text-small text-text-muted-light dark:text-text-muted-dark">No applications found.</p>
+        <EmptyState title="No applications found." />
       )}
 
       <div className="flex flex-col gap-4 max-w-4xl">

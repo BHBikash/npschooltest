@@ -4,7 +4,7 @@ import api, { resolveUpload } from "../services/api";
 // Styles and small form pieces shared by the admin screens
 
 export const inputClass =
-  "border border-border-light dark:border-border-dark rounded px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
+  "border border-border-light dark:border-border-dark rounded-lg px-3 py-2 bg-surface-light dark:bg-surface-dark text-text-light dark:text-text-dark placeholder-text-muted-light dark:placeholder-text-muted-dark focus:outline-none focus:border-primary dark:focus:border-primary-light";
 
 // Same, stretched to the full width of its box
 export const fieldClass = `w-full ${inputClass}`;

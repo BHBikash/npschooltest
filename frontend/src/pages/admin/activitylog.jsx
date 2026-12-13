@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api";
+import { PageHeader, EmptyState } from "../../components/admin/adminui";
 
 const actionColor = {
   create: "text-green-700 dark:text-green-400",
@@ -30,25 +31,22 @@ const ActivityLog = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">School Admin Activity</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="School Admin Activity">
         Recent create, update, and delete actions performed by School Admins.
-      </p>
+      </PageHeader>
 
       {loading && (
         <p className="text-small text-text-muted-light dark:text-text-muted-dark">Loading...</p>
       )}
 
       {!loading && logs.length === 0 && (
-        <p className="text-small text-text-muted-light dark:text-text-muted-dark">
-          No activity recorded yet.
-        </p>
+        <EmptyState title="No activity recorded yet." />
       )}
 
       {!loading && logs.length > 0 && (
-        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg divide-y divide-border-light dark:divide-border-dark">
+        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl divide-y divide-border-light dark:divide-border-dark shadow-sm overflow-hidden">
           {logs.map((log) => (
-            <div key={log._id} className="px-4 py-3 flex items-start justify-between gap-4">
+            <div key={log._id} className="px-4 py-3 flex items-start justify-between gap-4 transition-colors hover:bg-background-light/60 dark:hover:bg-background-dark/60">
               <div>
                 <p className="text-small text-text-light dark:text-text-dark">
                   <span className="font-medium">{log.userName}</span>{" "}

@@ -3,6 +3,7 @@ import api from "../../services/api";
 import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
 import { useApiList } from "../../hooks/useapilist";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader, EmptyState } from "../../components/admin/adminui";
 
 const emptyForm = {
   nameEn: "",
@@ -82,15 +83,14 @@ const AlumniAdmin = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Manage Alumni</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="Manage Alumni">
         Name is entered manually in both languages. Story and Current Position can be typed in one
         language and left blank in the other for an auto-translated draft.
-      </p>
+      </PageHeader>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 mb-8 flex flex-col gap-3 max-w-xl"
+        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 mb-8 flex flex-col gap-3 max-w-xl shadow-sm"
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">
           {editingId ? "Edit Alumni" : "Add Alumni"}
@@ -130,7 +130,7 @@ const AlumniAdmin = () => {
           <button
             type="submit"
             disabled={uploading}
-            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50"
+            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors disabled:opacity-50 font-medium shadow-sm dark:hover:bg-accent"
           >
             {editingId ? "Update Alumni" : "Add Alumni"}
           </button>
@@ -138,7 +138,7 @@ const AlumniAdmin = () => {
             <button
               type="button"
               onClick={resetForm}
-              className="border border-border-light dark:border-border-dark rounded px-4 py-2 text-text-light dark:text-text-dark"
+              className="border border-border-light dark:border-border-dark rounded-lg px-4 py-2 text-text-light dark:text-text-dark"
             >
               Cancel
             </button>
@@ -151,13 +151,13 @@ const AlumniAdmin = () => {
       {loading && <p className="text-small text-text-muted-light dark:text-text-muted-dark">Loading...</p>}
 
       {!loading && alumniList.length === 0 && (
-        <p className="text-small text-text-muted-light dark:text-text-muted-dark">No alumni added yet.</p>
+        <EmptyState title="No alumni added yet." />
       )}
 
       {!loading && alumniList.length > 0 && (
-        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg divide-y divide-border-light dark:divide-border-dark">
+        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl divide-y divide-border-light dark:divide-border-dark shadow-sm overflow-hidden">
           {alumniList.map((alumnus) => (
-            <div key={alumnus._id} className="px-4 py-3 flex items-center justify-between gap-4">
+            <div key={alumnus._id} className="px-4 py-3 flex items-center justify-between gap-4 transition-colors hover:bg-background-light/60 dark:hover:bg-background-dark/60">
               <div>
                 <p className="text-small text-text-light dark:text-text-dark font-medium">
                   {alumnus.name?.en}{" "}
@@ -174,13 +174,13 @@ const AlumniAdmin = () => {
               <div className="flex gap-2 shrink-0">
                 <button
                   onClick={() => handleEdit(alumnus)}
-                  className="text-small border border-border-light dark:border-border-dark rounded px-3 py-1 text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light transition-colors"
+                  className="text-small border border-border-light dark:border-border-dark rounded-lg px-3 py-1 text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light transition-colors"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => handleDelete(alumnus._id)}
-                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded-lg px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
                   Delete
                 </button>

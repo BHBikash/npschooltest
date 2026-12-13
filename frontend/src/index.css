@@ -10,6 +10,15 @@
     @apply font-heading;
   }
 
+  /* A clear outline for people who navigate with the keyboard (mouse clicks don't show it) */
+  :focus-visible {
+    outline: 2px solid theme("colors.primary.DEFAULT");
+    outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: theme("colors.primary.light");
+  }
+
   /* When the site is in Bengali, use a font that has Bengali letters everywhere —
      Merriweather and Inter don't. Latin text (emails, numbers) still falls back to Inter. */
   html.lang-bn body,

@@ -3,6 +3,7 @@ import api, { resolveUpload } from "../../services/api";
 import { BilingualField, ImageUploadField, inputClass } from "../../components/formparts";
 import { useApiList } from "../../hooks/useapilist";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader, EmptyState } from "../../components/admin/adminui";
 
 const HERO_ALBUM = "hero";
 const NEW_ALBUM = "__new__";
@@ -64,16 +65,15 @@ const GalleryAdmin = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Manage Gallery</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="Manage Gallery">
         Caption can be typed in one language and left blank in the other for an auto-translated draft.
         Choose "Homepage slideshow" as the album for photos that should appear in the big banner on the
         homepage.
-      </p>
+      </PageHeader>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 mb-8 flex flex-col gap-3 max-w-xl"
+        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 mb-8 flex flex-col gap-3 max-w-xl shadow-sm"
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">Add Photo</h2>
 
@@ -127,7 +127,7 @@ const GalleryAdmin = () => {
         <button
           type="submit"
           disabled={uploading || !form.imageUrl}
-          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors self-start disabled:opacity-50"
+          className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors self-start disabled:opacity-50 font-medium shadow-sm dark:hover:bg-accent"
         >
           Add Photo
         </button>
@@ -138,7 +138,7 @@ const GalleryAdmin = () => {
       {loading && <p className="text-small text-text-muted-light dark:text-text-muted-dark">Loading...</p>}
 
       {!loading && items.length === 0 && (
-        <p className="text-small text-text-muted-light dark:text-text-muted-dark">No photos added yet.</p>
+        <EmptyState title="No photos added yet." />
       )}
 
       {!loading && items.length > 0 && (
@@ -146,7 +146,7 @@ const GalleryAdmin = () => {
           {items.map((item) => (
             <div
               key={item._id}
-              className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg overflow-hidden"
+              className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl overflow-hidden shadow-sm"
             >
               <img src={resolveUpload(item.imageUrl)} alt={item.caption?.en || ""} className="w-full h-28 object-cover" />
               <div className="p-2">

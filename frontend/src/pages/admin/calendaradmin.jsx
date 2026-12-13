@@ -3,6 +3,7 @@ import api from "../../services/api";
 import { STAGES } from "../../utils/academicstructure";
 import { BilingualField, inputClass } from "../../components/formparts";
 import { useFeedback } from "../../components/admin/feedback";
+import { PageHeader } from "../../components/admin/adminui";
 
 const TYPES = ["holiday", "exam", "event", "other"];
 
@@ -119,16 +120,15 @@ const CalendarAdmin = () => {
 
   return (
     <div>
-      <h1 className="text-h1 text-primary dark:text-primary-light mb-2">Academic Calendar</h1>
-      <p className="text-text-muted-light dark:text-text-muted-dark mb-6">
+      <PageHeader title="Academic Calendar">
         Add each holiday, exam or event once. Leave "To" empty for a single day, or fill it in to cover several
         days. Choose "All stages" for anything the whole school follows. Type the title in one language and the
         other is filled in as a draft.
-      </p>
+      </PageHeader>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg p-4 mb-8 flex flex-col gap-3 max-w-xl"
+        className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 mb-8 flex flex-col gap-3 max-w-xl shadow-sm"
       >
         <h2 className="text-h3 text-primary dark:text-primary-light">{editingId ? "Edit Entry" : "Add Entry"}</h2>
 
@@ -179,7 +179,7 @@ const CalendarAdmin = () => {
         <div className="flex gap-3">
           <button
             type="submit"
-            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded px-4 py-2 hover:bg-primary-dark transition-colors"
+            className="bg-primary dark:bg-primary-light text-white dark:text-background-dark rounded-lg px-4 py-2 hover:bg-primary-dark transition-colors font-medium shadow-sm dark:hover:bg-accent"
           >
             {editingId ? "Update Entry" : "Add Entry"}
           </button>
@@ -187,7 +187,7 @@ const CalendarAdmin = () => {
             <button
               type="button"
               onClick={resetForm}
-              className="border border-border-light dark:border-border-dark rounded px-4 py-2 text-text-light dark:text-text-dark"
+              className="border border-border-light dark:border-border-dark rounded-lg px-4 py-2 text-text-light dark:text-text-dark"
             >
               Cancel
             </button>
@@ -214,9 +214,9 @@ const CalendarAdmin = () => {
       )}
 
       {!loading && entries.length > 0 && (
-        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-lg divide-y divide-border-light dark:divide-border-dark max-w-3xl">
+        <div className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl divide-y divide-border-light dark:divide-border-dark max-w-3xl shadow-sm overflow-hidden">
           {entries.map((entry) => (
-            <div key={entry._id} className="px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <div key={entry._id} className="px-4 py-3 flex items-center justify-between gap-4 flex-wrap transition-colors hover:bg-background-light/60 dark:hover:bg-background-dark/60">
               <div>
                 <p className="text-small text-text-light dark:text-text-dark font-medium">
                   {entry.title?.en}
@@ -234,13 +234,13 @@ const CalendarAdmin = () => {
                 </span>
                 <button
                   onClick={() => handleEdit(entry)}
-                  className="text-small border border-border-light dark:border-border-dark rounded px-3 py-1 text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light transition-colors"
+                  className="text-small border border-border-light dark:border-border-dark rounded-lg px-3 py-1 text-text-light dark:text-text-dark hover:border-primary dark:hover:border-primary-light transition-colors"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => handleDelete(entry._id)}
-                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="text-small text-red-700 dark:text-red-400 border border-red-700 dark:border-red-400 rounded-lg px-3 py-1 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
                   Delete
                 </button>
