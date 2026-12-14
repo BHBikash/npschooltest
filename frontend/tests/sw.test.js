@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // Runs public/sw.js (the notification helper) against a pretend browser and checks what it does.
 const code = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../public/sw.js"), "utf8");
 
-const load = ({ windows = [] } = {}) => {
+const load = ({ windows = [], fetchImpl = async () => new Response("page") } = {}) => {
   const handlers = {};
   const shown = [];
   const opened = [];
@@ -31,7 +31,7 @@ const load = ({ windows = [] } = {}) => {
       }
     }
   };
-  vm.runInNewContext(code, { self, URL });
+  vm.runInNewContext(code, { self, URL, fetch: fetchImpl, Response });
   return { handlers, shown, opened };
 };
 
@@ -104,4 +104,33 @@ test("a window on some other website is never reused", async () => {
   const { handlers, opened } = load({ windows: [stranger] });
   await runClick(handlers, undefined);
   assert.deepEqual(opened, ["https://npschool.edu.bd/notices".replace("/notices", "/")]);
+});
+
+// ---------------------------------------------------------------- page loads
+const runFetch = (handlers, mode) => {
+  const outcome = { responded: null };
+  handlers.fetch({ request: { mode }, respondWith: (promise) => (outcome.responded = promise) });
+  return outcome;
+};
+
+test("page loads go to the internet as usual", async () => {
+  const live = new Response("live page");
+  const { handlers } = load({ fetchImpl: async () => live });
+  const { responded } = runFetch(handlers, "navigate");
+  assert.equal(await responded, live);
+});
+
+test("with no internet, a short message is shown in both languages", async () => {
+  const { handlers } = load({ fetchImpl: async () => { throw new TypeError("Failed to fetch"); } });
+  const response = await runFetch(handlers, "navigate").responded;
+  const body = await response.text();
+  assert.equal(response.status, 503);
+  assert.match(body, /No internet connection/);
+  assert.match(body, /ইন্টারনেট সংযোগ নেই/);
+});
+
+test("images, scripts and data requests are never touched", () => {
+  const { handlers } = load();
+  assert.equal(runFetch(handlers, "no-cors").responded, null);
+  assert.equal(runFetch(handlers, "cors").responded, null);
 });

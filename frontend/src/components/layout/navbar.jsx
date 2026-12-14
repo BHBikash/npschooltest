@@ -5,6 +5,7 @@ import { useLanguage } from "../../context/languagecontext";
 import { useTheme } from "../../context/themecontext";
 import { portalUrl } from "../../utils/hosts";
 import NotificationBell from "./notificationbell";
+import InstallButton from "./installbutton";
 import logo from "../../assets/logo-outline.jpg";
 
 const navItems = [
@@ -79,7 +80,8 @@ const Navbar = () => {
           </div>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <InstallButton />
           <NotificationBell />
           <button
             onClick={toggleTheme}
